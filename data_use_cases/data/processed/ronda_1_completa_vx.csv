@@ -1,0 +1,11 @@
+pollutant,level,source,run,unit,instrument,mean_h1,mean_h2,mean_h3,mean_value,sd_value,u_value,n_hours,hour_starts,participant_id,tipo,k_factor,u_exp,n_lab
+co,0-µmol/mol,ronda_participante,1,µmol/mol,p1,0.031,NA,NA,NA,0.019,0.038,1,2026-04-23 12:30:00,p1,participante,2,NA,1
+co,6.3-µmol/mol,ronda_participante,2,µmol/mol,p1,6.486,6.504,6.473,6.488,0.015,0.038,3,2026-04-23 14:03:00|2026-04-23 15:03:00|2026-04-23 16:03:00,p1,participante,2,0.076,1
+co,4.2-µmol/mol,ronda_participante,3,µmol/mol,p1,4.313,4.323,4.306,4.314,0.008,0.038,3,2026-04-23 17:03:00|2026-04-23 18:03:00|2026-04-23 19:03:00,p1,participante,2,0.076,1
+co,2.8-µmol/mol,ronda_participante,4,µmol/mol,p1,2.866,2.868,2.867,2.867,0.001,0.038,3,2026-04-23 20:06:00|2026-04-23 21:06:00|2026-04-23 22:06:00,p1,participante,2,0.076,1
+co,1.4-µmol/mol,ronda_participante,5,µmol/mol,p1,1.458,1.452,1.454,1.454,0.003,0.038,3,2026-04-23 23:03:00|2026-04-24 00:03:00|2026-04-24 01:03:00,p1,participante,2,0.076,1
+co,0-µmol/mol,ronda,1,µmol/mol,calaire_ref,-0.024,NA,NA,-0.024,0.03,0.004,1,2026-04-23 12:30:00,NA,referencia,2,0.008,1
+co,6.3-µmol/mol,ronda,2,µmol/mol,calaire_ref,6.28,6.281,6.317,6.293,0.021,0.012,3,2026-04-23 14:03:00|2026-04-23 15:03:00|2026-04-23 16:03:00,NA,referencia,2,0.024,1
+co,4.2-µmol/mol,ronda,3,µmol/mol,calaire_ref,4.192,4.151,4.153,4.165,0.023,0.013,3,2026-04-23 17:03:00|2026-04-23 18:03:00|2026-04-23 19:03:00,NA,referencia,2,0.026,1
+co,2.8-µmol/mol,ronda,4,µmol/mol,calaire_ref,2.777,2.772,2.764,2.771,0.007,0.004,3,2026-04-23 20:06:00|2026-04-23 21:06:00|2026-04-23 22:06:00,NA,referencia,2,0.008,1
+co,1.4-µmol/mol,ronda,5,µmol/mol,calaire_ref,1.4,1.378,1.393,1.39,0.011,0.006,3,2026-04-23 23:03:00|2026-04-24 00:03:00|2026-04-24 01:03:00,NA,referencia,2,0.012,1
