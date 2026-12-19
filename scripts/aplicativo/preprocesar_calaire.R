@@ -40,6 +40,11 @@ for (f in c(
   source(file.path(preprocessing_dir, f))
 }
 
+# En un servidor recien desplegado estas carpetas no existen.
+for (d in c("raw", "metadata", "processed")) {
+  dir.create(file.path(root, "data", d), recursive = TRUE, showWarnings = FALSE)
+}
+
 args_common <- list(
   data_dir     = file.path(root, "data", "raw"),
   metadata_dir = file.path(root, "data", "metadata"),

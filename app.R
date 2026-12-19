@@ -5992,14 +5992,13 @@ server <- function(input, output, session) {
     z_sat <- c("z-score", "Satisfactorio", count_eval("z_eval", "Satisfactorio"))
     z_quest <- c("z-score", "Cuestionable", count_eval("z_eval", "Cuestionable"))
     z_unsat <- c("z-score", "No satisfactorio", count_eval("z_eval", "No satisfactorio"))
-    z_sat <- c("z-score", "Satisfactorio", count_eval("z_eval", "Satisfactorio"))
-    z_quest <- c("z-score", "Cuestionable", count_eval("z_eval", "Cuestionable"))
     zp_unsat <- c("z'-score", "No satisfactorio", count_eval("z_prime_eval", "No satisfactorio"))
     zp_sat <- c("z'-score", "Satisfactorio", count_eval("z_prime_eval", "Satisfactorio"))
     zp_quest <- c("z'-score", "Cuestionable", count_eval("z_prime_eval", "Cuestionable"))
     zeta_unsat <- c("zeta-score", "No satisfactorio", count_eval("zeta_eval", "No satisfactorio"))
     zeta_sat <- c("zeta-score", "Satisfactorio", count_eval("zeta_eval", "Satisfactorio"))
     zeta_quest <- c("zeta-score", "Cuestionable", count_eval("zeta_eval", "Cuestionable"))
+    en_sat <- c("En-score", "Satisfactorio", count_eval("En_eval", "Satisfactorio"))
     en_unsat <- c("En-score", "No satisfactorio", count_eval("En_eval", "No satisfactorio"))
 
     # Combinar
