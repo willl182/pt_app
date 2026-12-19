@@ -24,6 +24,7 @@ get_arg_value <- function(flag) {
 
 levels_path <- get_arg_value("--levels")
 design_path <- get_arg_value("--design")
+round_id    <- get_arg_value("--round")
 
 preprocessing_dir <- file.path(root, "R", "preprocessing")
 for (f in c(
@@ -33,7 +34,8 @@ for (f in c(
   "moving_hourly_means.R",
   "uncertainty_report.R",
   "validation.R",
-  "pipeline_calaire.R"
+  "pipeline_calaire.R",
+  "homogeneity_stability_export.R"
 )) {
   source(file.path(preprocessing_dir, f))
 }
@@ -46,11 +48,31 @@ args_common <- list(
   levels_path  = levels_path
 )
 
-message("====== Pipeline estabilidad/homogeneidad ======")
-result_estab <- do.call(
-  run_pipeline_calaire,
-  c(args_common, list(design_path = design_path))
-)
+# Estabilidad/homogeneidad: opcional. Si no hay crudo, se procesan solo las rondas.
+estab_raw <- file.path(root, "data", "raw", "datos_estabilidad_homogeneidad.csv")
+if (file.exists(estab_raw)) {
+  message("====== Pipeline estabilidad/homogeneidad ======")
+  result_estab <- do.call(
+    run_pipeline_calaire,
+    c(args_common, list(design_path = design_path))
+  )
+  design_file <- if (is.null(design_path)) {
+    file.path(root, "data", "metadata", "diseno_estabilidad_homogeneidad.csv")
+  } else {
+    design_path
+  }
+  design_df <- read.csv(design_file, stringsAsFactors = FALSE, fileEncoding = "UTF-8")
+  he <- write_homogeneity_stability(
+    result_estab$cleaned$data, design_df,
+    output_dir = args_common$output_dir, round_id = round_id,
+    tz = args_common$tz
+  )
+  message("  Homogeneidad: ", nrow(he$homogeneity), " filas -> ", he$paths[["homogeneity"]])
+  message("  Estabilidad: ", nrow(he$stability), " filas -> ", he$paths[["stability"]])
+} else {
+  message("====== Sin datos_estabilidad_homogeneidad.csv: se omite estabilidad/homogeneidad ======")
+  result_estab <- list(success = TRUE)
+}
 
 # Detectar rondas disponibles en data/raw.
 # La ronda principal usa datos_ronda.csv -> referencia_ronda.csv.
@@ -72,6 +94,8 @@ ronda_files <- list.files(
   pattern = "^datos_ronda_[^_]+\\.csv$"
 )
 ronda_suffixes <- gsub("^datos_ronda_|\\.csv$", "", ronda_files)
+# datos_ronda_part.csv es el participante de la ronda principal, no una subronda.
+ronda_suffixes <- setdiff(ronda_suffixes, "part")
 
 for (suffix in ronda_suffixes) {
   ronda_specs[[length(ronda_specs) + 1]] <- list(

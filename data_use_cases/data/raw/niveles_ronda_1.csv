@@ -1,0 +1,3 @@
+pollutant,unit,generator_col
+co,µmol/mol,co_gen_ppm
+so2,nmol/mol,so2_gen_ppb

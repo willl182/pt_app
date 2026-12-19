@@ -206,6 +206,10 @@ server <- function(input, output, session) {
       if (!grepl("\\.csv$", file_name, ignore.case = TRUE)) {
         file_name <- paste0(file_name, ".csv")
       }
+      # El preprocesador solo lee data/raw/datos_estabilidad_homogeneidad.csv.
+      if (grepl("^datos_estabilidad_homogeneidad", file_name, ignore.case = TRUE)) {
+        file_name <- "datos_estabilidad_homogeneidad.csv"
+      }
       destination <- file.path(raw_dir, file_name)
       copied <- file.copy(raw_files$datapath[i], destination, overwrite = TRUE)
       if (!isTRUE(copied)) {
@@ -277,7 +281,12 @@ server <- function(input, output, session) {
       div(
         style = "margin-top: 10px;",
         actionButton("workflow_save_raw_files", "Guardar crudos", icon = icon("upload")),
-        actionButton("workflow_run_raw_preprocess", "Ejecutar preprocesamiento", icon = icon("gears"), class = "btn-primary")
+        actionButton("workflow_run_raw_preprocess", "Ejecutar preprocesamiento", icon = icon("gears"), class = "btn-primary"),
+        downloadButton("workflow_download_outputs", "Descargar resultados (ZIP)", class = "btn-success")
+      ),
+      tags$small(
+        class = "text-muted",
+        "Descarga en un ZIP la homogeneidad y estabilidad de la ronda (listas para el análisis), los datos horarios de referencia y participante(s) y los logs."
       ),
       tags$hr(),
       h4("2. pt_app -> calaire-app"),
@@ -332,11 +341,45 @@ server <- function(input, output, session) {
       "--levels",
       input$workflow_levels_file$datapath,
       "--design",
-      input$workflow_design_file$datapath
+      input$workflow_design_file$datapath,
+      "--round",
+      as.character(input$workflow_round %||% 1)
     ))
     workflow_status(result$output)
     showNotification(if (result$status == 0) "Preprocesamiento completado." else "Preprocesamiento con errores.", type = if (result$status == 0) "message" else "error")
   })
+
+  output$workflow_download_outputs <- downloadHandler(
+    filename = function() {
+      paste0("preprocesamiento_ronda_", input$workflow_round %||% 1, "_",
+             format(Sys.time(), "%Y%m%d_%H%M"), ".zip")
+    },
+    content = function(file) {
+      round_id <- as.character(input$workflow_round %||% 1)
+      processed <- file.path("data", "processed")
+      files <- c(
+        # Para el modulo de analisis: homogeneidad y estabilidad de la ronda
+        file.path(processed, paste0("ronda_", round_id, c("_homogeneidad.csv", "_estabilidad.csv"))),
+        # Datos horarios de referencia y participante(s), y su consolidado por nivel
+        list.files(processed, pattern = "^(h_)?(referencia_ronda|p[0-9]+_ronda).*\\.csv$", full.names = TRUE),
+        file.path(processed, paste0("ronda_", round_id, "_completa.csv")),
+        # Trazabilidad
+        file.path(processed, paste0("ronda_", round_id, "_homogeneidad_estabilidad_registro.csv")),
+        list.files(file.path("data", "metadata"), pattern = "^preprocesamiento_log.*\\.csv$", full.names = TRUE)
+      )
+      files <- files[file.exists(files) & !dir.exists(files)]
+      if (length(files) == 0) {
+        showNotification("No hay resultados en data/processed/. Ejecute primero el preprocesamiento.", type = "error")
+        stop("No hay resultados para descargar.")
+      }
+      if (requireNamespace("zip", quietly = TRUE)) {
+        zip::zip(file, files = files, mode = "mirror")
+      } else {
+        utils::zip(file, files = files, flags = "-q")
+      }
+    },
+    contentType = "application/zip"
+  )
 
   observeEvent(input$workflow_export_reference, {
     round_id <- as.character(input$workflow_round %||% 1)

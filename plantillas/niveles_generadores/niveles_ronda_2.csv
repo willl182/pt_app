@@ -1,0 +1,4 @@
+pollutant,unit,generator_col
+o3,nmol/mol,o3_gen_ppb
+no,nmol/mol,no_gen_ppb
+no2,nmol/mol,no2_gen_ppb
